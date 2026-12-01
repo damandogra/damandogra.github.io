@@ -32,7 +32,7 @@ const projects = siteConfig.projects;
                     />
                   )}
                   <span class="absolute left-4 top-4 rounded-full bg-bg/90 px-3 py-1 text-xs font-medium text-ink-soft backdrop-blur">
-                    {projectTypeLabel[project.type]}
+                    {project.eyebrow ?? projectTypeLabel[project.type]}
                   </span>
                 </div>
 

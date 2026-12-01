@@ -1,6 +1,7 @@
 /* ==================================================================
    SITE CONTENT
-   Everything shown on the website lives in this file.
+   Shared site content and the project catalogue live in this file.
+   GeoTOP's narrative and figures live in GeoTopCaseStudy.astro.
    - Project images go in src/assets/projects/<slug>/ and are referenced
      here as "/projects/<slug>/<file>" (they are optimised at build time).
    - Colours and fonts live in src/styles/global.css.
@@ -9,6 +10,7 @@
 export type Figure = {
   src: string;
   caption: string;
+  alt?: string;
 };
 
 /** A visual is either an image path or an image with a caption. */
@@ -18,7 +20,8 @@ export type Project = {
   name: string;
   slug: string;
   /** Label shown on cards and project pages. */
-  type: "tech" | "thesis" | "web";
+  type: "tech" | "thesis" | "web" | "internship";
+  eyebrow?: string;
   /** One-line description used on cards and for SEO. */
   description: string;
   link?: string;
@@ -66,6 +69,7 @@ export type Experience = {
   title: string;
   dateRange: string;
   bullets: string[];
+  caseStudy?: { href: string; label: string };
 };
 
 export type Education = {
@@ -101,6 +105,7 @@ export const projectTypeLabel: Record<Project["type"], string> = {
   tech: "Technical project",
   thesis: "Thesis & research",
   web: "Web mapping",
+  internship: "Internship / research & engineering",
 };
 
 export const siteConfig: SiteConfig = {
@@ -121,7 +126,7 @@ export const siteConfig: SiteConfig = {
   aboutMe: [
     "I develop geospatial data pipelines and spatial models that integrate heterogeneous datasets to extract, structure, and analyze urban information, supporting scenario-based decision-making in spatial planning.",
     "With a background in urban planning and two years of research on 3D heritage documentation at IIT Roorkee, I now focus on point cloud processing, 3D reconstruction and BIM–GIS integration in the MSc Geomatics programme at TU Delft.",
-    "I'm currently interning at TNO – Geological Survey of the Netherlands, streaming national subsurface voxel models to the web with OGC 3D Tiles and CesiumJS.",
+    "At TNO - Geological Survey of the Netherlands, my internship focused on bringing subsurface models to the browser: building a GeoTOP voxel pipeline and investigating how level of detail changes the geology people see.",
   ],
 
   skills: [
@@ -141,6 +146,16 @@ export const siteConfig: SiteConfig = {
   ],
 
   projects: [
+    {
+      name: "GeoTOP: the Dutch subsurface in 3D",
+      slug: "geotop-3d",
+      type: "internship",
+      eyebrow: "Internship · TNO-GDN",
+      description:
+        "A voxel pipeline and browser prototype for exploring the Dutch subsurface. Built at TNO-GDN, with correct georeferencing, six levels of detail, and a comparison of four ways to simplify geological data.",
+      skills: ["Java", "Python", "CesiumJS", "3D Tiles", "Geodesy", "Level of detail"],
+      cover: "/projects/geotop-3d/cover.webp",
+    },
     {
       name: "CityJSON Export for QGIS",
       slug: "cityjson-export",
@@ -789,10 +804,11 @@ export const siteConfig: SiteConfig = {
       title: "Intern, 3D Geospatial Visualisation",
       dateRange: "Sep 2026 - Present",
       bullets: [
-        "Streaming national subsurface models (GeoTOP, REGIS II, DGM) on the web with OGC 3D Tiles.",
-        "Adding 3D Tiles 1.1 voxel tiles to a Java/Quarkus backend, with a CesiumJS viewer.",
-        "Implemented sub-millimetre RD/NAP → WGS84 transforms (RDNAPTRANS™2018) and automated tileset validation.",
+        "Developed a Java voxel-tile pipeline and a CesiumJS research viewer for GeoTOP, evaluated on the Goeree regional dataset.",
+        "Implemented RD/NAP-to-ETRS89/ECEF georeferencing and automated checks of tile placement and output consistency.",
+        "Compared four level-of-detail reduction rules and isolated the effects of aggregation, resampling and viewer loading.",
       ],
+      caseStudy: { href: "/projects/geotop-3d/", label: "Read the GeoTOP case study" },
     },
     {
       company: "EEFIT – Earthquake Engineering Field Investigation Team",

@@ -14,7 +14,7 @@ interface Props {
 const { visual, alt, eager = false, bare = false } = Astro.props;
 const figure = toFigure(visual);
 const meta = resolveImage(figure.src);
-const altText = figure.caption || alt;
+const altText = figure.alt || figure.caption || alt;
 
 // Large version for the lightbox.
 const large = await getImage({ src: meta, width: Math.min(meta.width, 2400), format: "webp" });

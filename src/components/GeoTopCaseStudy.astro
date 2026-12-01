@@ -1,0 +1,486 @@
+---
+import ProjectLayout from "../layouts/ProjectLayout.astro";
+import ProjectFigure from "./ProjectFigure.astro";
+import { type Project } from "../config";
+import socialImage from "../assets/projects/geotop-3d/social.png";
+
+interface Props {
+  project: Project;
+  prev?: Project;
+  next?: Project;
+}
+
+const { project, prev, next } = Astro.props;
+const rules = [
+  { name: "Nearest", key: "nearest", action: "Copies one sampled cell.", caution: "Misses variation elsewhere in the block.", agreement: 38.2, peat: 0.30 },
+  { name: "Majority", key: "majority", action: "Votes for unit and material separately.", caution: "Can combine attributes that did not occur together.", agreement: 48.0, peat: 0.33 },
+  { name: "Pair", key: "pair", action: "Votes for the unit-material combination.", caution: "Can exaggerate peat through repeated aggregation and tie-breaking.", agreement: 49.7, peat: 2.11 },
+  { name: "Unit-first", key: "unit-first", action: "Chooses the unit, then the material within that unit.", caution: "Preserves the dominant unit but can remove rare materials.", agreement: 49.2, peat: 0.04 },
+];
+const pipeline = [
+  { title: "GeoTOP data", note: "RD coordinates / NAP heights", added: false },
+  { title: "Existing ingestion", note: "Platform retained, not rebuilt", added: false },
+  { title: "LOD pyramid", note: "Rules extended", added: true },
+  { title: "Georeferenced voxel tiles", note: "Transform, cut and write", added: true },
+  { title: "CesiumJS viewer", note: "Prototype and experiments", added: true },
+];
+const gridResults = [
+  { label: "Aggregate in target grid", value: 59.5 },
+  { label: "RD pyramid, resample each level", value: 49.7 },
+];
+---
+
+<ProjectLayout
+  project={project}
+  prev={prev}
+  next={next}
+  title="GeoTOP in 3D | TNO-GDN Internship"
+  description="Building a GeoTOP voxel pipeline at TNO-GDN: georeferencing, browser visualisation and four level-of-detail rules for the Dutch subsurface."
+  image={socialImage.src}
+>
+  <div slot="hero" class="geotop-hero">
+    <div class="hero-grid">
+      <div>
+        <p class="eyebrow">TNO-GDN · MSc Geomatics internship · 2026</p>
+        <h1>GeoTOP,<br />on the web.</h1>
+        <p class="standfirst">Bringing the Dutch subsurface into the browser - and measuring what happens to the geology when millions of voxels become a simpler view.</p>
+        <div class="actions">
+          <a class="button primary" href="#findings">Explore the findings <span aria-hidden="true">↓</span></a>
+          <a class="button" href="#pipeline">See how it works</a>
+        </div>
+        <ul class="tags" aria-label="Tools and methods">
+          {project.skills.map((skill) => <li class="chip">{skill}</li>)}
+        </ul>
+      </div>
+      <ProjectFigure
+        visual={{
+          src: "/projects/geotop-3d/cover.webp",
+          alt: "Illustrated geological voxel block, showing layers and progressively coarser representations.",
+          caption: "A schematic of the multiresolution voxel representation. Real model views appear below.",
+        }}
+        alt="Geological voxel illustration"
+        eager
+        bare
+      />
+    </div>
+    <p class="hero-intro">At TNO - Geological Survey of the Netherlands, I developed a voxel-tile pipeline and a CesiumJS research viewer for GeoTOP. The work combined coordinate transformations, multiresolution data processing and visualisation, with experiments on a regional subset of a national model containing about 315 million cells.</p>
+  </div>
+
+  <div class="container-page geotop-story">
+    <dl class="metadata">
+      <div><dt>Role</dt><dd>Geospatial development &amp; research</dd></div>
+      <div><dt>Context</dt><dd>MSc Geomatics, TU Delft</dd></div>
+      <div><dt>Organisation</dt><dd>TNO-GDN</dd></div>
+      <div><dt>Scope</dt><dd>Goeree prototype; national-scale design</dd></div>
+    </dl>
+    <p class="status">2026 / Research prototype; evaluated on Goeree</p>
+    <dl class="evidence" aria-label="Regional project scale">
+      <div><dt>Filled voxels in the Goeree reference tiles</dt><dd>29.8M</dd></div>
+      <div><dt>Tiles in the evaluated regional tileset</dt><dd>943</dd></div>
+      <div><dt>Levels of detail</dt><dd>6</dd></div>
+      <div><dt>Reduction rules compared</dt><dd>4</dd></div>
+    </dl>
+    <p class="caption">Regional results, not a completed national deployment.</p>
+    <nav class="section-links" aria-label="On this page">
+      <a href="#contribution">My contribution</a>
+      <a href="#pipeline">Pipeline</a>
+      <a href="#findings">Four-rule comparison</a>
+      <a href="#grid-effect">Main finding</a>
+      <a href="#outcome">Outcome &amp; limits</a>
+    </nav>
+
+    <section id="challenge" aria-labelledby="challenge-title">
+      <p class="eyebrow">01 / The challenge</p>
+      <h2 id="challenge-title">A model too large to load all at once.</h2>
+      <div class="challenge-grid">
+        <div class="prose">
+          <p>GeoTOP describes the Dutch shallow subsurface as a grid of cells measuring 100 × 100 × 0.5 metres. Each cell carries a geological unit and a material class, such as peat, clay or sand.</p>
+          <p>A browser cannot load the entire national model at full detail. It needs a simplified view from far away and finer detail as the camera moves closer. But simplifying geology is not just a graphics problem: a coarse block can hide a thin peat layer, exaggerate it, or show a material-unit combination that misrepresents the underlying cells.</p>
+          <p>The question was therefore not only how to display the model, but how to make its simplification explicit and measurable.</p>
+        </div>
+        <blockquote>What should a larger voxel say when its smaller neighbours disagree?</blockquote>
+      </div>
+    </section>
+
+    <section id="contribution" aria-labelledby="contribution-title">
+      <p class="eyebrow">02 / My contribution</p>
+      <h2 id="contribution-title">From existing infrastructure to a tested voxel workflow.</h2>
+      <div class="prose">
+        <p>I extended TNO-GDN's existing Java/Quarkus model-processing platform rather than rebuilding its ingestion system. My work covered georeferencing improvements, configurable reduction rules, a static voxel-tile baker, Python reference implementations, and CesiumJS experiment viewers.</p>
+        <p>I also built comparison tools to separate three sources of change: the reduction rule itself, repeatedly building one level from the previous level, and resampling the Dutch coordinate grid into the grid used by the viewer.</p>
+      </div>
+      <dl class="contributions">
+        <div><dt>Build</dt><dd>Turn the model into a multiresolution tile hierarchy.</dd></div>
+        <div><dt>Place</dt><dd>Align RD coordinates and NAP heights with a globe.</dd></div>
+        <div><dt>Evaluate</dt><dd>Measure loading behaviour and changes in geological representation.</dd></div>
+      </dl>
+    </section>
+
+    <section id="pipeline" aria-labelledby="pipeline-title">
+      <p class="eyebrow">03 / How it works</p>
+      <h2 id="pipeline-title">Send class codes, not a separate mesh for every cell.</h2>
+      <div class="prose">
+        <p>The voxel route stores compact geological class codes. The grid defines their positions, while the browser assigns colours and visibility. This separates the data from its appearance, so changing a colour scheme or class filter does not require baking a new dataset.</p>
+        <p>The pipeline builds progressively coarser levels, maps the data into an Earth-following grid, and writes static tiles. CesiumJS selects detail according to the camera. The regional output contains 943 tiles across six levels.</p>
+      </div>
+      <figure class="pipeline-figure">
+        <ol class="pipeline" aria-label="Processing pipeline">
+          {pipeline.map((node, i) => (
+            <li class:list={{ added: node.added }}>
+              <span class="node-index">{String(i + 1).padStart(2, "0")}</span>
+              <strong>{node.title}</strong>
+              <span class:list={["node-note", { "rules-label": i === 2 }]}>{node.note}</span>
+              {i < pipeline.length - 1 && (
+                <svg class="pipeline-arrow" viewBox="0 0 24 24" aria-hidden="true">
+                  <path d="M3 12h17m-6-6 6 6-6 6" fill="none" stroke="currentColor" stroke-width="1.5" />
+                </svg>
+              )}
+            </li>
+          ))}
+        </ol>
+        <p class="checks">Checks: reference coordinates · Python/Java parity · repeatable output</p>
+        <figcaption class="caption">The existing ingestion pipeline was retained. I added reduction options, georeferencing and tile-writing components, alongside prototype viewers and evaluation tools. Slate: source and existing infrastructure. Blue: additions or extensions.</figcaption>
+      </figure>
+      <p class="technical-note">Built on 3D Tiles 1.1 implicit tiling and Cesium's experimental voxel extensions.</p>
+    </section>
+
+    <section id="positioning" aria-labelledby="positioning-title">
+      <p class="eyebrow">04 / Positioning the subsurface</p>
+      <h2 id="positioning-title">Correct on the globe, not just convincing on screen.</h2>
+      <div class="prose">
+        <p>GeoTOP uses the Dutch RD coordinate system and NAP heights. A globe uses a different reference surface. Ignoring that distinction can place the model tens of metres too low.</p>
+        <p>I implemented transformations using the official RDNAPTRANS2018 and NLGEO2018 grids, and checked them against reference coordinates. For the voxel tiles, I used an Earth-following region instead of treating the country as a single flat box.</p>
+        <p>The voxel representation rounds each column's height correction to whole layers. In the sampled Goeree checks, the largest full-resolution layer-boundary error was <strong>0.24 metres</strong>, within the half-layer-based tolerance. Coarser levels have thicker layers and correspondingly larger tolerances.</p>
+      </div>
+      <figure class="height-figure">
+        <div class="figure-scroll" tabindex="0" role="region" aria-label="Height-reference schematic; scroll horizontally on small screens">
+          <svg class="height-diagram" viewBox="0 0 760 320" role="img" aria-labelledby="height-title height-desc">
+            <title id="height-title">Two height references, one corrected placement</title>
+            <desc id="height-desc">Schematic distinguishing NAP heights from ellipsoidal heights and showing the geoid correction. RD plus NAP input becomes an Earth-following voxel grid. Not to scale.</desc>
+            <rect width="760" height="320" rx="16" fill="var(--surface)" />
+            <text x="28" y="36" font-size="13" fill="var(--muted)">SCHEMATIC / NOT TO SCALE</text>
+            <path d="M28 263Q380 180 732 263" fill="none" stroke="#94a3b8" stroke-width="2" />
+            <path d="M28 186Q380 103 732 186" fill="none" stroke="var(--accent)" stroke-width="2" stroke-dasharray="7 5" />
+            <g stroke="#fff" stroke-width="1">
+              <path d="M320 83Q380 77 440 83V111Q380 105 320 111Z" fill="#629b56" />
+              <path d="M320 111Q380 105 440 111V131Q380 125 320 131Z" fill="#a86752" />
+              <path d="M320 131Q380 125 440 131V164Q380 158 320 164Z" fill="#dfc35a" />
+              <path d="M320 164Q380 158 440 164V188Q380 182 320 188Z" fill="#c9b181" />
+              <path d="M350 81v105m30-108v106m30-105v107" fill="none" stroke-opacity=".6" />
+            </g>
+            <g font-size="16" fill="var(--ink-soft)">
+              <text x="28" y="106">RD + NAP input</text>
+              <path d="M178 101H290l17-5m-17 5 17 5" fill="none" stroke="var(--ink-soft)" />
+              <text x="28" y="169">Geoid / NAP reference</text>
+              <text x="28" y="288">Ellipsoid reference</text>
+              <text x="500" y="80">Earth-following</text>
+              <text x="500" y="102">voxel grid</text>
+              <path d="M488 100l-36 14" stroke="var(--ink-soft)" />
+              <text x="520" y="186">Geoid correction</text>
+            </g>
+            <path d="M495 150v78m-6-72 6-6 6 6m-12 66 6 6 6-6" fill="none" stroke="var(--accent)" stroke-width="2" />
+          </svg>
+        </div>
+        <figcaption class="caption">Dutch heights and globe heights are not interchangeable. The voxel grid includes the geoid correction; whole-layer rounding introduces a controlled approximation.</figcaption>
+      </figure>
+    </section>
+
+    <section id="findings" aria-labelledby="findings-title">
+      <p class="eyebrow">05 / The research question</p>
+      <h2 id="findings-title">Four rules. Four different versions of the same geology.</h2>
+      <p class="prose">I compared four reduction strategies against the same full-resolution reference:</p>
+      <div class="rules">
+        {rules.map((rule) => (
+          <article class={`rule ${rule.key}`}>
+            <h3>{rule.name}</h3>
+            <p>{rule.action}</p>
+            <p class="caution"><strong>Watch for:</strong> {rule.caution}</p>
+          </article>
+        ))}
+      </div>
+      <p class="prose">The unit-first alternative emerged from discussion with geologists. It produced a useful compromise for an overview, but it was not a universal winner: thin classes still needed particular care.</p>
+
+      <div class="capture">
+        <h3>In the viewer / L2</h3>
+        <p class="caption capture-settings">Same camera, region, material colours and level. Vertical exaggeration: 20×. Order: Nearest / Majority / Pair / Unit-first.</p>
+        <div class="capture-grid">
+          {rules.map((rule) => (
+            <ProjectFigure
+              visual={{
+                src: `/projects/geotop-3d/${rule.key}-material.webp`,
+                alt: `${rule.name} reduction: the Goeree view at level L2, coloured by material class, with 20 times vertical exaggeration.`,
+                caption: `${rule.name} / L2 / 20× vertical exaggeration`,
+              }}
+              alt={`${rule.name} material comparison`}
+              bare
+            />
+          ))}
+        </div>
+        <p class="caption">GeoTOP in the Goeree evaluation region, coloured by material class. Brown marks peat. These are real prototype captures, not the L1 measurements below.</p>
+        <details class="peat-disclosure">
+          <summary>Compare the same L2 views with only peat visible</summary>
+          <div class="peat-image capture-grid">
+            {rules.map((rule) => (
+              <ProjectFigure
+                visual={{
+                  src: `/projects/geotop-3d/${rule.key}-peat.webp`,
+                  alt: `${rule.name} reduction: the same Goeree view at L2 with only brown peat voxels visible, with 20 times vertical exaggeration.`,
+                  caption: `${rule.name} / Peat only / L2 / 20× vertical exaggeration`,
+                }}
+                alt={`${rule.name} peat comparison`}
+                bare
+              />
+            ))}
+          </div>
+          <p class="caption">The charts below describe L1, not these L2 views.</p>
+        </details>
+        <p class="caption credits">Data: GeoTOP, TNO-GDN. Viewer: <a href="https://cesium.com/">CesiumJS / Cesium ion</a>. Map data: © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors</a>. Original capture credits are retained.</p>
+      </div>
+
+      <div class="chart-grid">
+        <figure class="chart">
+          <figcaption><h3>Material agreement / L1</h3><p class="caption">Against full-resolution tiles, not geological truth.</p></figcaption>
+          <div class="axis" aria-hidden="true"><span>0%</span><span>50%</span><span>100%</span></div>
+          <ol class="chart-rows" aria-label="Material agreement, scale 0 to 100 percent">
+            {rules.map((rule) => (
+              <li class={rule.key}>
+                <div class="chart-label"><span>{rule.name}</span><strong>{rule.agreement.toFixed(1)}%</strong></div>
+                <div class="bar-track" aria-hidden="true"><span class="bar" style={`width:${rule.agreement}%`} /></div>
+              </li>
+            ))}
+          </ol>
+        </figure>
+        <figure class="chart">
+          <figcaption><h3>Relative peat volume / L1</h3><p class="caption">1.0 = equal volume to the full-resolution reference.</p></figcaption>
+          <div class="axis peat-axis" aria-hidden="true"><span>0</span><span class="reference-label">1.0</span><span>2</span><span>3</span></div>
+          <ol class="chart-rows" aria-label="Relative peat volume, scale 0 to 3; reference volume is 1">
+            {rules.map((rule) => (
+              <li class={rule.key}>
+                <div class="chart-label"><span>{rule.name}</span><strong>{rule.peat.toFixed(2)}</strong></div>
+                <div class="dot-track" aria-hidden="true">
+                  <span class="reference-line" />
+                  <span class="dot" style={`left:${rule.peat / 3 * 100}%`} />
+                </div>
+              </li>
+            ))}
+          </ol>
+        </figure>
+      </div>
+      <p class="caption">Goeree at coarse level L1. Material agreement is measured against the full-resolution tiles, not against geological ground truth. Peat volume is relative to that same reference; 1.0 means equal volume.</p>
+      <p class="callout">Similar overall agreement can hide very different treatment of an important material.</p>
+    </section>
+
+    <section id="grid-effect" class="finding" aria-labelledby="grid-effect-title">
+      <p class="eyebrow">06 / The most important finding</p>
+      <h2 id="grid-effect-title">The grid mattered more than the vote.</h2>
+      <div class="prose">
+        <p>The largest insight came from separating the processing steps. In the L1 comparison, resampling each level from the Dutch grid into the viewer's grid reduced material agreement by about 10 percentage points. The differences between the three voting rules in the controlled rule-only comparison were much smaller.</p>
+        <p>This changed the recommendation: <strong>resample the full-resolution data once, then build the coarser hierarchy in the target grid.</strong> That approach performed better in the evaluation harness; integrating it into the main baker remained a next step.</p>
+      </div>
+      <figure class="grid-chart">
+        <figcaption><h3>Resampling changed the result more than the choice of vote.</h3><p class="caption">Pair rule, L1; material agreement with full-resolution reference.</p></figcaption>
+        <div class="axis" aria-hidden="true"><span>0%</span><span>50%</span><span>100%</span></div>
+        <ol class="chart-rows" aria-label="Grid comparison, scale 0 to 100 percent">
+          {gridResults.map((result) => (
+            <li>
+              <div class="chart-label"><span>{result.label}</span><strong>{result.value.toFixed(1)}%</strong></div>
+              <div class="bar-track" aria-hidden="true"><span class="bar" style={`width:${result.value}%`} /></div>
+            </li>
+          ))}
+        </ol>
+        <p class="difference">About 10 percentage points.</p>
+      </figure>
+      <div class="prose">
+        <p>Pair and unit-first preserve existing combinations within the blocks they aggregate. That alone does not guarantee local agreement after resampling, because the target cells cover different positions and depths.</p>
+      </div>
+      <p class="caption">Pair rule at L1: 59.5% material agreement when aggregated in the target grid, versus 49.7% in the evaluated RD-pyramid-and-resampling pipeline. Both are comparisons with the same full-resolution tile reference.</p>
+    </section>
+
+    <section id="loading" aria-labelledby="loading-title">
+      <p class="eyebrow">07 / Loading only the detail that matters</p>
+      <h2 id="loading-title">Make detail follow the camera.</h2>
+      <div class="prose">
+        <p>GeoTOP cells are extremely flat compared with their width. Cesium's default voxel detail threshold requested unnecessarily fine data in the overview, so I evaluated a threshold better suited to this geometry.</p>
+        <p>In the recorded Goeree benchmark, changing the screen-space-error threshold from 4 to 45 reduced initial requests from 1,593 to 193 and transferred data from 6.30 MB to 1.17 MB. These are medians of three local runs on the tested laptop, not a guarantee for other hardware or a national deployment.</p>
+      </div>
+      <figure>
+        <table class="loading-table">
+          <caption class="sr-only">Recorded initial loading in Goeree, median of three local runs per setting</caption>
+          <thead><tr><th scope="col">Recorded initial loading</th><th scope="col">SSE 4</th><th scope="col">SSE 45</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">Requests</th><td>1,593</td><td>193</td></tr>
+            <tr><th scope="row">Transfer</th><td>6.30 MB</td><td>1.17 MB</td></tr>
+          </tbody>
+        </table>
+        <figcaption class="caption">NVIDIA RTX 3500 Ada laptop GPU; Microsoft Edge, non-headless; 1,920 × 1,080 viewport. Three-run medians from local Goeree runs. The benefit was in what the viewer loaded. It is not a claim that the rendering became eight times faster.</figcaption>
+      </figure>
+    </section>
+
+    <section id="outcome" aria-labelledby="outcome-title">
+      <p class="eyebrow">08 / Outcome and limits</p>
+      <h2 id="outcome-title">A working prototype, and an evidence-based next step.</h2>
+      <div class="prose">
+        <p>The outcome was a voxel-tile baker integrated with the existing backend, prototype viewers, configurable reduction rules, and a reusable evaluation workflow.</p>
+        <p>For the Goeree pair-rule output, the Java baker and Python reference agreed on every compared voxel across all six levels. A repeated bake produced byte-identical files. Format checks found only four documented classes of validator findings associated with the experimental voxel representation.</p>
+        <p class="boundary">The work demonstrated the approach on one region. National rollout, broader device testing and protection of rare geological classes remained future work. Coarse tiles are visual summaries; they should not replace full-resolution data for volume calculations.</p>
+      </div>
+    </section>
+
+    <section id="reflection" aria-labelledby="reflection-title">
+      <p class="eyebrow">09 / Reflection</p>
+      <h2 id="reflection-title">An interactive view is also an interpretation.</h2>
+      <div class="prose">
+        <p>My main lesson was that visualisation choices change the scientific message. A clean-looking overview can hide peat; a rule that keeps it visible can make it appear too extensive.</p>
+        <p>The valuable part of the project was making those choices testable - linking geodesy, software engineering and geological judgement rather than treating the viewer as the final step.</p>
+      </div>
+      <div class="actions closing">
+        <a class="button" href="/#projects">Back to projects</a>
+        <a class="button primary" href="/#contact">Get in touch</a>
+      </div>
+    </section>
+  </div>
+</ProjectLayout>
+
+<style>
+  .geotop-hero, .geotop-story { --secondary: #475569; }
+  .geotop-hero { margin-top: 2.5rem; }
+  .hero-grid { display: grid; grid-template-columns: minmax(0, .9fr) minmax(0, 1.1fr); gap: 2.5rem; align-items: center; }
+  .eyebrow { color: var(--accent); font-size: .75rem; font-weight: 600; letter-spacing: .03em; }
+  h1 { margin: 1.25rem 0; color: var(--ink); font-size: clamp(2.375rem, 4.5vw, 3.5rem); font-weight: 700; line-height: 1.12; letter-spacing: -.055em; }
+  .standfirst { color: var(--secondary); font-size: 1.0625rem; line-height: 1.8; }
+  .hero-intro { max-width: 68ch; margin-top: 2.5rem; color: var(--secondary); line-height: 1.8; }
+  .actions { display: flex; flex-wrap: wrap; gap: .75rem; margin-top: 1.75rem; }
+  .button { display: inline-flex; align-items: center; gap: .5rem; border: 1px solid var(--line); border-radius: 999px; padding: .75rem 1rem; font-size: .8125rem; font-weight: 600; color: var(--ink); }
+  .button:hover { border-color: var(--accent); color: var(--accent); }
+  .button.primary { background: var(--accent); color: var(--on-accent); border-color: var(--accent); }
+  .button.primary:hover { opacity: .9; }
+  .tags { display: flex; flex-wrap: wrap; gap: .5rem; margin-top: 1.75rem; }
+  .tags .chip { font-size: .6875rem; }
+  .geotop-story { padding-top: 2rem; padding-bottom: 4.5rem; }
+  .metadata { display: grid; grid-template-columns: 1.2fr 1fr .65fr 1.2fr; gap: 1.5rem; font-size: .75rem; line-height: 1.7; }
+  .metadata dt { font-weight: 600; color: var(--ink); margin-bottom: .25rem; }
+  .metadata dd, .status { color: var(--secondary); }
+  .status { margin-top: 1rem; font-size: .75rem; }
+  .evidence { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); margin-top: 2rem; border: 1px solid var(--line); border-radius: 1rem; overflow: hidden; }
+  .evidence > div { display: flex; flex-direction: column-reverse; justify-content: flex-end; gap: .75rem; padding: 1.5rem; border-right: 1px solid var(--line); }
+  .evidence > div:last-child { border-right: 0; }
+  .evidence dt { color: var(--secondary); font-size: .75rem; line-height: 1.6; }
+  .evidence dd { color: var(--ink); font-size: 1.875rem; font-weight: 600; line-height: 1.15; letter-spacing: -.04em; }
+  .caption { color: var(--secondary); font-size: .75rem; line-height: 1.75; margin-top: .875rem; }
+  .section-links { display: flex; flex-wrap: wrap; gap: .75rem 1.5rem; margin-top: 2rem; padding: 1.25rem 0; border-block: 1px solid var(--line); font-size: .75rem; }
+  .section-links a, .credits a { color: var(--accent); text-decoration: underline; text-underline-offset: 4px; }
+  section { margin-top: 5rem; scroll-margin-top: 6rem; }
+  h2 { max-width: 50rem; margin: .875rem 0 1.5rem; font-size: clamp(1.5rem, 2.6vw, 1.875rem); font-weight: 600; line-height: 1.4; letter-spacing: -.035em; text-wrap: balance; }
+  h3 { font-weight: 600; font-size: .9375rem; line-height: 1.6; color: var(--ink); }
+  .prose { max-width: 68ch; color: var(--secondary); font-size: 1rem; line-height: 1.8; }
+  .prose p + p { margin-top: 1.25rem; }
+  .prose strong { color: var(--ink); font-weight: 600; }
+  .challenge-grid { display: grid; grid-template-columns: 1.4fr 1fr; gap: 3rem; align-items: center; }
+  blockquote { border-left: 3px solid var(--accent); padding-left: 1.5rem; font-size: 1.375rem; line-height: 1.7; letter-spacing: -.035em; }
+  .contributions { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 2rem; margin-top: 2rem; }
+  .contributions > div { border-top: 1px solid var(--line); padding-top: 1rem; }
+  .contributions dt { color: var(--accent); font-size: .8125rem; font-weight: 600; }
+  .contributions dd { color: var(--secondary); font-size: .875rem; line-height: 1.8; margin-top: .5rem; }
+  .pipeline-figure { margin-top: 2rem; }
+  .pipeline { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 1.25rem; }
+  .pipeline li { position: relative; display: flex; flex-direction: column; align-items: flex-start; gap: .75rem; padding: 1rem; border: 1px solid var(--line); background: var(--surface); border-radius: .75rem; }
+  .pipeline li.added { background: #eff6ff; border-color: var(--accent-soft); }
+  .pipeline strong { font-size: .8125rem; line-height: 1.5; }
+  .pipeline .added strong, .node-index { color: var(--accent); }
+  .node-index { font-size: .6875rem; }
+  .node-note { color: var(--secondary); font-size: .6875rem; line-height: 1.6; }
+  .rules-label { border: 1px solid #93c5fd; border-radius: .25rem; padding: .125rem .375rem; }
+  .pipeline-arrow { position: absolute; width: 1.25rem; height: 1.25rem; top: 50%; right: -1.3125rem; color: var(--secondary); }
+  .checks { margin-top: 1rem; padding-block: .75rem; border-block: 1px solid var(--line); font-size: .75rem; line-height: 1.8; color: var(--secondary); }
+  .technical-note { margin-top: 1.25rem; color: var(--secondary); font-size: .8125rem; line-height: 1.8; }
+  .height-figure { max-width: 50rem; margin-top: 2rem; }
+  .figure-scroll { max-width: 100%; overflow-x: auto; border: 1px solid var(--line); border-radius: 1rem; }
+  .height-diagram { display: block; width: 100%; min-width: 580px; height: auto; }
+  .rules { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 1.5rem; margin: 2rem 0; }
+  .nearest { --rule-color: #64748b; --rule-style: dotted; }
+  .majority { --rule-color: #b45309; --rule-style: solid; }
+  .pair { --rule-color: var(--accent); --rule-style: dashed; }
+  .unit-first { --rule-color: #172554; --rule-style: solid; }
+  .rule { border-top: 3px var(--rule-style) var(--rule-color); padding-top: 1rem; }
+  .rule p { color: var(--secondary); font-size: .8125rem; line-height: 1.8; margin-top: .75rem; }
+  .rule .caution { font-size: .75rem; }
+  .capture { margin: 2.5rem 0; }
+  .capture-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1.5rem; }
+  .capture-settings { margin-bottom: 1.25rem; }
+  .peat-disclosure { margin-top: 1.5rem; border-block: 1px solid var(--line); padding-block: 1rem; }
+  summary { cursor: pointer; color: var(--accent); font-size: .8125rem; line-height: 1.8; }
+  .peat-image { padding-top: 1.5rem; }
+  .chart-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1.5rem; }
+  .chart { padding: 1.5rem; border: 1px solid var(--line); border-radius: 1rem; min-width: 0; }
+  .chart figcaption { min-height: 6rem; }
+  .chart figcaption .caption { margin-top: .5rem; }
+  .axis { display: flex; justify-content: space-between; color: var(--secondary); font-size: .6875rem; margin: 1.25rem 0; }
+  .peat-axis { position: relative; height: 1rem; display: block; }
+  .peat-axis span { position: absolute; transform: translateX(-50%); }
+  .peat-axis span:first-child { left: 0; transform: none; }
+  .peat-axis span:nth-child(2) { left: 33.333333%; }
+  .peat-axis span:nth-child(3) { left: 66.666667%; }
+  .peat-axis span:last-child { right: 0; transform: none; }
+  .reference-label { font-weight: 700; color: var(--ink); }
+  .chart-rows { display: grid; gap: 1.25rem; }
+  .chart-label { display: flex; justify-content: space-between; gap: 1rem; font-size: .8125rem; line-height: 1.6; margin-bottom: .5rem; }
+  .chart-label strong { white-space: nowrap; font-weight: 600; }
+  .bar-track { height: 1rem; background: var(--surface-strong); border-radius: .125rem; }
+  .bar { display: block; height: 100%; background: var(--rule-color, var(--accent)); border: 2px var(--rule-style, solid) var(--ink); border-radius: .125rem; }
+  .dot-track { position: relative; height: 1rem; background: linear-gradient(var(--line), var(--line)) center / 100% 1px no-repeat; }
+  .reference-line { position: absolute; left: 33.333333%; top: -.25rem; height: 1.5rem; border-left: 2px solid var(--ink); }
+  .dot { position: absolute; top: 50%; width: .875rem; height: .875rem; border-radius: 50%; background: var(--rule-color); border: 2px var(--rule-style) var(--ink); transform: translate(-50%, -50%); }
+  .callout { margin-top: 2rem; border-left: 3px solid var(--accent); padding-left: 1.25rem; max-width: 52rem; font-size: 1.125rem; line-height: 1.8; }
+  .finding { background: #f5f8ff; border: 1px solid var(--accent-soft); border-radius: 1rem; padding: 2.5rem; }
+  .grid-chart { margin: 2rem 0; padding: 1.5rem; background: var(--bg); border: 1px solid var(--accent-soft); border-radius: .75rem; }
+  .difference { margin-top: 1.25rem; font-size: .875rem; font-weight: 600; color: var(--accent); }
+  .loading-table { width: 100%; border-collapse: collapse; margin-top: 1.75rem; font-size: .875rem; }
+  .loading-table th, .loading-table td { text-align: left; padding: 1rem .75rem; border-bottom: 1px solid var(--line); }
+  .loading-table th { font-weight: 500; }
+  .loading-table thead th { color: var(--secondary); font-size: .75rem; }
+  .loading-table th:first-child { padding-left: 0; width: 55%; }
+  .loading-table td { white-space: nowrap; }
+  .loading-table td:last-child { font-weight: 600; color: var(--accent); }
+  .boundary { padding: 1.5rem; background: var(--surface); border-left: 3px solid var(--line); }
+  .closing { margin-top: 2rem; }
+  @media (max-width: 900px) {
+    .hero-grid { grid-template-columns: 1fr; gap: 2rem; }
+    .hero-grid > :global(figure) { max-width: 40rem; }
+    .challenge-grid { grid-template-columns: 1fr; gap: 1.5rem; }
+    .metadata, .rules { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .pipeline { grid-template-columns: 1fr; }
+    .pipeline li { padding: 1rem 1.25rem; }
+    .pipeline-arrow { top: auto; bottom: -1.3125rem; right: calc(50% - .625rem); transform: rotate(90deg); }
+    .node-index { position: absolute; right: 1rem; }
+    .chart-grid { gap: 1rem; }
+    .chart { padding: 1rem; }
+  }
+  @media (max-width: 640px) {
+    section { margin-top: 3rem; }
+    .geotop-story { padding-bottom: 3rem; }
+    .geotop-hero { margin-top: 2rem; }
+    .evidence { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .evidence > div { padding: 1.25rem; }
+    .evidence > div:nth-child(2) { border-right: 0; }
+    .evidence > div:nth-child(-n+2) { border-bottom: 1px solid var(--line); }
+    .contributions { grid-template-columns: 1fr; gap: 1rem; }
+    .chart-grid { grid-template-columns: 1fr; }
+    .capture-grid { grid-template-columns: 1fr; }
+    .chart { padding: 1.25rem; }
+    .chart figcaption { min-height: auto; }
+    .finding { padding: 1.25rem; }
+    .grid-chart { padding: 1rem; }
+    .loading-table { font-size: .75rem; }
+    .loading-table th, .loading-table td { padding: .875rem .375rem; }
+    .loading-table th:first-child { width: 44%; }
+    .loading-table thead th { font-size: .6875rem; }
+    .chart-label { font-size: .75rem; }
+    .rules { gap: 1.25rem; }
+    .metadata { gap: 1.25rem; }
+  }
+  @media (max-width: 359px) {
+    .rules { grid-template-columns: 1fr; }
+    .finding { padding: 1rem; }
+    .grid-chart { padding: .75rem; }
+  }
+</style>

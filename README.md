@@ -36,7 +36,7 @@ Features include a responsive layout with a mobile menu, an image lightbox, an "
 │   │   ├── 404.astro
 │   │   └── projects/[slug].astro
 │   ├── styles/global.css       ← colour tokens, fonts, base styles
-│   └── config.ts               ← ALL site content lives here
+│   └── config.ts               ← site content and project catalogue
 └── astro.config.mjs
 ```
 
@@ -44,7 +44,7 @@ Features include a responsive layout with a mobile menu, an image lightbox, an "
 
 ## Editing content
 
-All text lives in **`src/config.ts`**: name, bio, skills, projects, experience and education.
+Shared content lives in **`src/config.ts`**: name, bio, skills, projects, experience and education. The GeoTOP narrative and figure values live in `src/components/GeoTopCaseStudy.astro`.
 
 ### Add a project
 
@@ -83,6 +83,14 @@ All text lives in **`src/config.ts`**: name, bio, skills, projects, experience a
 ```
 
 Image paths are checked at build time. A typo fails the build with a clear message.
+
+### GeoTOP case study
+
+`/projects/geotop-3d/` uses `GeoTopCaseStudy.astro` through the existing dynamic project route. The shared `ProjectLayout.astro` provides the header, back link, lightbox, project navigation and footer; optional hero/body slots keep the narrative layout specific to GeoTOP. Other projects retain the default template.
+
+The original illustration masters and optimised images live in `src/assets/projects/geotop-3d/`. The cover is 1,600 × 1,000 (8:5); `social.png` combines the illustration with the 1,200 × 630 social-title artwork. The approved L2 comparison sheets are split at their panel dividers for a responsive grid. Each panel retains its original framing and credits, uses 20× vertical exaggeration, and is separate from the L1 chart measurements. Inline HTML/SVG figures expose their values as text and do not load a map or WebGL viewer. Captions, scope qualifications and attribution must stay with the figures.
+
+`Figure.alt` optionally separates descriptive alternative text from a visible caption. Experience entries can link to a case study through `caseStudy: { href, label }`.
 
 ### Change colours
 

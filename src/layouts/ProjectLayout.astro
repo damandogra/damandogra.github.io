@@ -9,9 +9,12 @@ interface Props {
   project: Project;
   prev?: Project;
   next?: Project;
+  title?: string;
+  description?: string;
+  image?: string;
 }
 
-const { project, prev, next } = Astro.props;
+const { project, prev, next, title = project.name, description = project.description, image } = Astro.props;
 
 type Section = {
   id: string;
@@ -74,7 +77,7 @@ const links = [
 ].filter(Boolean) as { href: string; label: string; primary: boolean }[];
 ---
 
-<BaseLayout title={project.name} description={project.description} type="article" variant="page">
+<BaseLayout title={title} description={description} image={image} type="article" variant="page">
   <article>
     <!-- Header -->
     <header class="border-b border-line">
@@ -87,6 +90,7 @@ const links = [
           Back to projects
         </a>
 
+        <slot name="hero">
         <div class="mt-8 grid gap-10 lg:grid-cols-12 lg:gap-14 items-start">
           <div class="lg:col-span-5">
             <p class="text-sm font-medium text-accent">{projectTypeLabel[project.type]}</p>
@@ -132,10 +136,12 @@ const links = [
             {project.cover && <ProjectFigure visual={project.cover} alt={project.name} eager bare />}
           </div>
         </div>
+        </slot>
       </div>
     </header>
 
     <!-- Body -->
+    <slot>
     <div class="container-page grid gap-10 py-12 sm:py-16 lg:grid-cols-12 lg:gap-14">
       <aside class="hidden lg:block lg:col-span-3">
         <nav class="sticky top-24" aria-label="On this page">
@@ -212,6 +218,7 @@ const links = [
         }
       </div>
     </div>
+    </slot>
 
     <!-- Prev / next -->
     <nav class="border-t border-line bg-surface" aria-label="More projects">

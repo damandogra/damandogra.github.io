@@ -49,6 +49,11 @@ const items = siteConfig.experience;
                   ))}
                 </ul>
               )}
+              {exp.caseStudy && (
+                <a href={exp.caseStudy.href} class="mt-4 inline-block text-sm link-accent">
+                  {exp.caseStudy.label}
+                </a>
+              )}
             </li>
           ))}
         </ol>

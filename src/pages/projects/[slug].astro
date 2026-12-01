@@ -1,5 +1,6 @@
 ---
 import ProjectLayout from "../../layouts/ProjectLayout.astro";
+import GeoTopCaseStudy from "../../components/GeoTopCaseStudy.astro";
 import { siteConfig } from "../../config";
 
 export function getStaticPaths() {
@@ -17,4 +18,8 @@ export function getStaticPaths() {
 const { project, prev, next } = Astro.props;
 ---
 
-<ProjectLayout project={project} prev={prev} next={next} />
+{
+  project.slug === "geotop-3d"
+    ? <GeoTopCaseStudy project={project} prev={prev} next={next} />
+    : <ProjectLayout project={project} prev={prev} next={next} />
+}

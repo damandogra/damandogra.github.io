@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630">
+  <rect width="1200" height="630" fill="#fff"/>
+  <path d="M60 72H1140M60 558H1140" stroke="#e2e8f0"/>
+  <g font-family="'IBM Plex Mono', Consolas, monospace">
+    <text x="64" y="160" fill="#1d4ed8" font-size="18">RESEARCH &amp; ENGINEERING / 2026</text>
+    <text x="60" y="268" fill="#0f172a" font-size="64" font-weight="700">GeoTOP</text>
+    <text x="60" y="348" fill="#0f172a" font-size="64" font-weight="700">on the web</text>
+    <text x="64" y="424" fill="#475569" font-size="18">Daman Dogra</text>
+    <text x="64" y="456" fill="#475569" font-size="18">TNO-GDN internship</text>
+  </g>
+</svg>
