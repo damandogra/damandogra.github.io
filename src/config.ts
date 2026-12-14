@@ -126,7 +126,7 @@ export const siteConfig: SiteConfig = {
   aboutMe: [
     "I develop geospatial data pipelines and spatial models that integrate heterogeneous datasets to extract, structure, and analyze urban information, supporting scenario-based decision-making in spatial planning.",
     "With a background in urban planning and two years of research on 3D heritage documentation at IIT Roorkee, I now focus on point cloud processing, 3D reconstruction and BIM–GIS integration in the MSc Geomatics programme at TU Delft.",
-    "At TNO - Geological Survey of the Netherlands, my internship focused on bringing subsurface models to the browser: building a GeoTOP voxel pipeline and investigating how level of detail changes the geology people see.",
+    "TNO-GDN models the Dutch subsurface in 3D, but publishes it mainly as files and 2D maps. I studied how GeoTOP, its most detailed voxel model of the upper 50 m, can be delivered efficiently to web browsers in 3D with the open 3D Tiles standard.",
   ],
 
   skills: [
@@ -147,13 +147,13 @@ export const siteConfig: SiteConfig = {
 
   projects: [
     {
-      name: "GeoTOP: the Dutch subsurface in 3D",
+      name: "GeoTOP in 3D on the Web",
       slug: "geotop-3d",
       type: "internship",
-      eyebrow: "Internship · TNO-GDN",
+      eyebrow: "TNO-GDN · November 2026",
       description:
-        "A voxel pipeline and browser prototype for exploring the Dutch subsurface. Built at TNO-GDN, with correct georeferencing, six levels of detail, and a comparison of four ways to simplify geological data.",
-      skills: ["Java", "Python", "CesiumJS", "3D Tiles", "Geodesy", "Level of detail"],
+        "I studied how GeoTOP, its most detailed voxel model of the upper 50 m, can be delivered efficiently to web browsers in 3D with the open 3D Tiles standard.",
+      skills: ["Java", "Python", "CesiumJS", "3D Tiles", "Level-of-detail strategy"],
       cover: "/projects/geotop-3d/cover.webp",
     },
     {
@@ -802,13 +802,13 @@ export const siteConfig: SiteConfig = {
       company: "TNO – Geological Survey of the Netherlands (GDN), Utrecht",
       link: "https://www.tno.nl/en/",
       title: "Intern, 3D Geospatial Visualisation",
-      dateRange: "Sep 2026 - Present",
+      dateRange: "Sep 2026 - Nov 2026",
       bullets: [
-        "Developed a Java voxel-tile pipeline and a CesiumJS research viewer for GeoTOP, evaluated on the Goeree regional dataset.",
-        "Implemented RD/NAP-to-ETRS89/ECEF georeferencing and automated checks of tile placement and output consistency.",
-        "Compared four level-of-detail reduction rules and isolated the effects of aggregation, resampling and viewer loading.",
+        "I built the pipeline inside TNO-GDN's existing platform for geological models and tested it on one region, Zeeland and Goeree-Overflakkee, in six experiments, at least one per sub-question.",
+        "The ellipsoidal region frame, with the geoid height rounded to whole layers, places every level within half a layer of the reference heights.",
+        "I compared four rules: nearest copies one voxel; majority votes on the lithostratigraphic unit and the lithoclass separately; pair votes on their combination; unit-first votes on the unit, then on the lithoclass within it.",
       ],
-      caseStudy: { href: "/projects/geotop-3d/", label: "Read the GeoTOP case study" },
+      caseStudy: { href: "/projects/geotop-3d/", label: "GeoTOP in 3D on the Web" },
     },
     {
       company: "EEFIT – Earthquake Engineering Field Investigation Team",
